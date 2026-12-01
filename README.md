@@ -109,21 +109,34 @@ Two data gaps: in 2025, 31% of US claims (mostly those filed with USCIS) have no
 
 | File | Contents |
 |---|---|
-| `data/raw/as_of_june_2026_pending_uscis_applications.csv` | The compiled source file, unchanged |
+| `data/raw/as_of_june_2026_pending_uscis_applications.csv` | The compiled source file (see below), unchanged by the dashboard pipeline |
 | `data/uscis_forms_clean.csv` | Cleaned rows: one per form (or form subtype) per fiscal year |
 | `data/uscis_dashboard.json` | The series the dashboard reads |
 
 ### Compiling the source file (R)
 
-`data/raw/as_of_june_2026_pending_uscis_applications.csv` was compiled from the quarterly reports in R. The compiling script will be added to this repository in a later update; its steps were:
+`data/raw/as_of_june_2026_pending_uscis_applications.csv` is compiled from USCIS's quarterly reports by the scripts in `compile/`. The reports themselves are not stored in this repository; download them from [USCIS Immigration and Citizenship Data](https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data).
 
-1. **One reader per report layout.** USCIS changed the layout of its reports over time: Excel reports from FY2024 on are read from cells A5:M80, and the older CSV layouts (the 2014, 2018 and 2019–2020 formats) are read after skipping their header rows.
+**To rebuild it:**
+
+1. Download the fourth-quarter "All Forms" report for each fiscal year from FY2013 to FY2025, and the latest quarter for FY2026, into `data/raw/uscis_reports/` (ignored by git). `compile/compile_uscis_reports.R` lists the file name it expects for each year at the top; rename downloads to match, or change the list.
+2. Skip FY2014, FY2019 and FY2020. USCIS published those only as PDF; their tables were extracted with `compile/pdf_to_csv.py`, corrected by hand where the extraction merged cells, and are included in `compile/pdf_tables/`.
+3. Compile, from the repository folder (needs the R packages `dplyr` and `readxl`):
+   ```bash
+   Rscript compile/compile_uscis_reports.R
+   ```
+   If a compiled file already exists, the script reports whether the new one matches it before overwriting it.
+
+**What the scripts do:**
+
+1. **One reader per report layout.** USCIS changed the layout of its reports over time. Excel reports from FY2024 on are read from a fixed cell range, and the older CSV layouts are read after skipping their header rows. Each reader is in `compile/functions.R`.
 2. **Common column names:** form, description, forms_received, approved, denied, total_completed, pending.
 3. **Numbers:** thousands separators removed; dashes (USCIS's "none") set to 0.
 4. **Completions in older layouts:** denials, spread across several columns, are summed, and `total_completed` is calculated as approved + denied. In the compiled file every row through FY2019 has completed = approved + denied; from FY2020 most forms carry USCIS's reported total completions, which also include other closures (see Limitations).
 5. **Form codes:** footnote numbers attached to codes are stripped ("I-58913" → I-589, "N-40021" → N-400), and remaining variants are matched by pattern.
 6. **Categories:** each form is assigned to one of seven categories (Citizenship, Lawful Permanent Resident, Family Based, Employee Based, Humanitarian, Other, Supplemental Processing).
 7. **Rows without a description** (headings, totals and notes) are dropped.
+8. **Order:** rows are sorted by category, then fiscal year (newest first), then form.
 
 ### Preparing the data for the dashboard (Python)
 
@@ -178,7 +191,7 @@ The section is meant to show the data as it falls, including where it complicate
 
 When USCIS publishes a new quarter:
 
-1. Replace the file in `data/raw/` (keep the same columns).
+1. Download the new report into `data/raw/uscis_reports/`, update its row in `REPORTS` at the top of `compile/compile_uscis_reports.R` (and `OUT_CSV` if the date in the name changes), and rerun the compile step above. A new layout may need a new reader in `compile/functions.R`.
 2. In `pipeline/build_data.py`, update `RAW` if the file name changed, and `LATEST_FY`, `LATEST_FY_MONTHS` and `AS_OF`.
 3. Rebuild the data:
 
@@ -197,8 +210,13 @@ The dashboard reads the new JSON automatically. To view it locally, run `python3
 ```
 uscis-capacity-scenarios/
 ├── index.html                 # the dashboard (no build step)
+├── compile/                   # builds data/raw/ from the USCIS reports
+│   ├── compile_uscis_reports.R
+│   ├── functions.R
+│   ├── pdf_to_csv.py          # how the PDF tables were first extracted
+│   └── pdf_tables/            # FY2014, FY2019, FY2020 tables, corrected by hand
 ├── data/
-│   ├── raw/                   # source file, unchanged
+│   ├── raw/                   # compiled source file; uscis_reports/ is not stored
 │   ├── uscis_forms_clean.csv
 │   ├── uscis_dashboard.json
 │   ├── global_context.json      # UN and World Bank series
