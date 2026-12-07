@@ -175,6 +175,7 @@ Built by `pipeline/build_global.py`, which writes `data/global_context.json` (wh
 | Country income groups (high income, low and middle income) | World Bank country classification | current |
 | Old-age dependency ratio, fertility rate, working-age share, with projections to 2050 | World Bank *Population estimates and projections* (based on UN *World Population Prospects*), falling back to World Development Indicators | 2000–2050 |
 | Net migration, international migrant stock (% of population), population | World Bank World Development Indicators (based on UN DESA and UN WPP estimates) | 2000–latest |
+| US net international migration, by estimate year (July to June) | US Census Bureau, Vintage 2025 population estimates, entered by hand in `data/sources/census_net_international_migration.csv` (see `data/sources/README.md`) | 2021–2025, with the Bureau's 2026 projection |
 
 The section is meant to show the data as it falls, including where it complicates the USCIS picture. Things to know when reading it:
 
@@ -182,7 +183,7 @@ The section is meant to show the data as it falls, including where it complicate
 - **The US refugee and asylum series break before 2013.** UNHCR's US estimates change method around then, so the US chart starts in 2013. UNHCR's US asylum-seeker count is a broader measure than USCIS's pending I-589 caseload (it also covers cases in immigration court).
 - **Hosting is measured where people are, not where they are resettled.** Refugees per 1,000 residents is shown only for countries with at least 1 million residents.
 - **Mid-year releases.** UNHCR's June releases add figures for the first half of the current year. The script detects them from the package version (for example 2026.6.1): stocks are labeled "mid-2026", and January–June flows such as asylum claims are left out of the charts and the model, which use the latest full year. IDMC publishes once a year, so the mid-year internally displaced figure repeats the end-of-year count.
-- **Net migration for recent years is a UN projection.** The World Bank's net migration series comes from the UN *World Population Prospects*, whose figures for the latest years were projected before those years happened. The page notes that the US Census Bureau estimated net international migration fell from about 2.7 million in 2024 to 1.3 million in the year to July 1, 2025, and that Brookings estimates it was negative in calendar 2025.
+- **Net migration for recent years is a UN projection.** The World Bank's net migration series comes from the UN *World Population Prospects*, whose figures for the latest years were projected before those years happened. The page notes that the US Census Bureau estimated net international migration fell from about 2.7 million in 2024 to 1.3 million in the year to July 1, 2025, and that Brookings estimates it was negative in calendar 2025. A separate chart shows the Census Bureau's own estimates by year, entered from its Vintage 2025 release; replace that table when the next vintage comes out.
 - **Projections are UN scenarios.** Values after the latest observed year are UN *World Population Prospects* medium-variant projections and are drawn dashed.
 - **UCDP and World Bank columns need internet access.** UCDP data is downloaded from ucdp.uu.se as a zip file; if it can't be reached, the conflict column shows "–" and a "not loaded" note.
 - **World Bank panels need the World Bank API.** If it can't be reached when the script runs, the JSON records `meta.world_bank.included = false` and the dashboard shows a "not loaded" note in place of those charts instead of guessing. Rerun the script to fill them in.
@@ -229,6 +230,7 @@ uscis-capacity-scenarios/
 │   ├── uscis_forms_clean.csv
 │   ├── uscis_dashboard.json
 │   ├── global_context.json      # UN and World Bank series
+│   ├── sources/                 # hand-entered tables (Census net international migration)
 │   └── global_context_long.csv
 └── pipeline/
     ├── build_data.py            # USCIS

@@ -415,6 +415,23 @@ def build_world_bank(host_panel: pd.DataFrame) -> dict | None:
     return out
 
 
+CENSUS_NIM = ROOT / "data" / "sources" / "census_net_international_migration.csv"
+
+
+def census_net_migration() -> dict | None:
+    """US net international migration from the Census Bureau's population estimates (hand-entered;
+    see data/sources/README.md). The UN series above projects recent years in advance, so this
+    shows what the Census Bureau has estimated since."""
+    if not CENSUS_NIM.exists():
+        return None
+    df = pd.read_csv(CENSUS_NIM)
+    return {"years": df["estimate_year"].astype(int).tolist(),
+            "values": df["net_international_migration"].astype(int).tolist(),
+            "kind": df["kind"].tolist(),
+            "periods": df["period"].tolist(),
+            "vintage": 2025}
+
+
 def main() -> None:
     frames, version = unhcr_frames()
     unhcr = build_unhcr(frames)
@@ -464,6 +481,9 @@ def main() -> None:
         **unhcr,
         **(wb or {}),
     }
+    cnim = census_net_migration()
+    if cnim:
+        out["census_net_migration"] = cnim
     OUT_JSON.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # Long CSV of the displacement series, for analysis outside the dashboard
