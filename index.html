@@ -41,6 +41,8 @@ h2{font-family:var(--display);font-weight:650;font-size:clamp(26px,3vw,34px);lin
 h3{font-size:16px;font-weight:700;line-height:1.3}
 .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
 .lede{font-size:18px;color:var(--ink-2);max-width:64ch}
+.help{font-size:15px;line-height:1.5;color:var(--ink-2);max-width:72ch;border-left:3px solid var(--rule);padding-left:12px}
+.card .spark{display:block;width:100%;height:38px;margin-top:4px}
 .small{font-size:14px;color:var(--ink-2)}
 
 /* header + scope bar */
@@ -117,6 +119,8 @@ tr.custom td:first-child{color:var(--pend)}
 .field small{font-size:12.5px;color:var(--ink-2);line-height:1.4}
 .presets{display:flex;flex-direction:column;gap:6px}
 .presets b{font-size:14px}
+.presets small{font-size:13px;color:var(--ink-2);line-height:1.4}
+.sc-preset{display:block;font-size:15px;color:var(--ink-2);margin-bottom:6px}
 .presets button{font:inherit;font-size:14px;text-align:left;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:7px 10px;cursor:pointer}
 .presets button:hover{border-color:var(--ink-2)}
 .presets button[aria-pressed="true"]{border-color:var(--pend);box-shadow:inset 3px 0 0 var(--pend)}
@@ -196,8 +200,9 @@ footer{border-top:1px solid var(--rule);padding-block:18px 32px;font-size:13px;c
 <div class="view" id="view-uscis">
   <section id="findings" aria-labelledby="h-find">
     <span class="kicker">U.S. Citizenship and Immigration Services caseload</span>
-    <h1 id="h-find">Is US immigration processing keeping pace with demand?</h1>
+    <h1 id="h-find">Waiting on USCIS: is processing keeping pace with the people who apply?</h1>
     <p class="lede">Applications received, completed and still pending at USCIS each fiscal year since 2013, with scenarios for the caseload through FY2030. Choose all forms, a category or a single form above; every chart and scenario follows your choice.</p>
+    <p class="help">This page shows the caseload for everyone who applies, not how long your own application will take. If you are deciding when to apply, USCIS publishes <a href="https://www.uscis.gov/processingtimes" target="_blank" rel="noopener">processing times</a> by form and office, a <a href="https://www.uscis.gov/feecalculator" target="_blank" rel="noopener">fee calculator</a> and, for citizenship, a <a href="https://www.uscis.gov/naturalization-eligibility" target="_blank" rel="noopener">naturalization eligibility tool</a>. Once you have filed, you can follow your case with your receipt number in <a href="https://www.uscis.gov/casestatus" target="_blank" rel="noopener">Case Status Online</a>. For advice about your own case, talk to an immigration attorney or a Department of Justice accredited representative.</p>
     <p class="summary" id="summary" aria-live="polite"></p>
     <div class="cards" id="cards"></div>
     <p class="ctx-hint" id="ctx-hint" hidden>For asylum demand worldwide, the countries people are leaving and displacement data, see <a href="#context">Asylum &amp; global context</a>.</p>
@@ -216,7 +221,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 32px;font-size:13px;c
 
   <section id="capacity" aria-labelledby="h-cap">
     <div class="sec-head"><span class="kicker">Evidence</span><h2 id="h-cap">Capacity</h2>
-      <p>Two measures of whether processing keeps up. When fewer than 100 applications are completed for every 100 received, the backlog grows. Months of work is how long it would take to finish everything pending at that year's completion pace, if no new applications arrived. It holds that pace fixed, so it cannot show whether staffing, technology or policy will speed decisions up or slow them down: it measures the backlog against current output, not how long an applicant waits. USCIS publishes measured processing times separately.</p></div>
+      <p>Two measures of whether processing keeps up. Months of work is how long it would take to finish everything pending at that year's completion pace, if no new applications arrived. It holds that pace fixed, so it cannot show whether staffing, technology or policy will speed decisions up or slow them down: it measures the backlog against current output, not how long an applicant waits. USCIS publishes measured processing times separately.</p></div>
     <div class="grid2">
       <div class="panel"><h3 id="t-ratio">Completed for every 100 received</h3><svg class="chart" id="c-ratio" role="img" aria-labelledby="t-ratio"></svg>
         <p class="note">Bars below the 100 line are years when the backlog grew.</p></div>
@@ -230,7 +235,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 32px;font-size:13px;c
 
   <section id="scenarios" aria-labelledby="h-sc">
     <div class="sec-head"><span class="kicker">Scenarios</span><h2 id="h-sc">Where the caseload could go by FY2030</h2>
-      <p>Each scenario starts from the applications pending on June 30, 2026, finishes FY2026 at the chosen starting rates, then adds each year's receipts and subtracts its completions. Choose a starting rate, then how fast demand and processing capacity change each year. These are arithmetic projections of stated assumptions, not forecasts.</p></div>
+      <p>Each scenario starts from the applications pending on June 30, 2026, finishes FY2026 at the chosen starting rates, then adds each year's receipts and subtracts its completions. Choose a starting rate, then how fast demand and processing capacity change each year. <b>These are arithmetic projections of stated assumptions, not forecasts.</b></p></div>
     <div class="sc">
       <div class="controls">
         <label class="field"><span>Starting rates</span>
@@ -240,7 +245,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 32px;font-size:13px;c
           <input type="range" id="g-r" min="-20" max="30" step="1" value="0"><small>Demand: applications filed</small></label>
         <label class="field"><span>Completions change per year <output id="o-c" for="g-c">0%</output></span>
           <input type="range" id="g-c" min="-20" max="30" step="1" value="0"><small>Capacity: applications decided</small></label>
-        <div class="presets" role="group" aria-label="Preset scenarios"><b>Presets</b><div id="presets" style="display:flex;flex-direction:column;gap:6px"></div></div>
+        <div class="presets" role="group" aria-label="Preset scenarios"><b>Presets</b><small>Each preset starts from the FY2026 pace and changes at a steady rate each year to reach the level named by FY2030.</small><div id="presets" style="display:flex;flex-direction:column;gap:6px"></div></div>
       </div>
       <div class="sc-out">
         <p class="sc-sentence" id="sc-sentence" aria-live="polite"></p>
@@ -253,7 +258,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 32px;font-size:13px;c
 
   <section id="citizenship" aria-labelledby="h-cit">
     <div class="sec-head"><span class="kicker">Demand for citizenship</span><h2 id="h-cit">The path to citizenship, form by form</h2>
-      <p>Naturalization applications (N-400) measure demand for citizenship directly. Future demand depends on the earlier steps: family petitions, permanent residence and removing conditions on it. Most permanent residents can apply to naturalize after three to five years. Select a card to load that form above.</p></div>
+      <p>Naturalization applications (N-400) are the closest measure in this data of how many people seek citizenship. They count filings, which also depend on eligibility, fees and how quickly earlier applications are decided, not only on how many people want to naturalize. Future demand depends on the earlier steps: family petitions, permanent residence and removing conditions on it. Most permanent residents can apply to naturalize after three to five years. Select a card to load that form above.</p></div>
     <div class="panel"><h3 id="t-n400">Naturalization (N-400): received and completed each year</h3><svg class="chart" id="c-n400" role="img" aria-labelledby="t-n400"></svg>
       <div class="legend"><span><i style="border-color:var(--recv)"></i>Received</span><span><i style="border-color:var(--done)"></i>Completed</span><span><i class="dash" style="border-color:var(--ink-3)"></i>FY2026 annual pace</span></div>
       <p class="note" id="n400-note"></p></div>
@@ -437,6 +442,18 @@ function buildScope(){
 }
 const scopeLabel=()=>D.groups.find(x=>x.id===st.scope).label;
 
+/* ---------- small charts for the summary cards ---------- */
+function spark(o){const W=200,H=38,P=2,n=D.years.length,x=i=>P+i*(W-2*P)/(n-1),bw=Math.max(2,(W-2*P)/n-3);
+  let h="";const vals=o.type==="lines"?o.values.flat():o.values,v=vals.filter(z=>z!=null);if(!v.length)return"";
+  if(o.type==="ratio"){const dev=Math.max(10,...v.map(z=>Math.abs(z-100))),y=z=>H/2-(z-100)/dev*(H/2-P);
+    o.values.forEach((z,i)=>{if(z==null)return;const yy=y(z);h+=`<rect x="${x(i)-bw/2}" y="${Math.min(yy,H/2)}" width="${bw}" height="${Math.max(1,Math.abs(yy-H/2))}" style="fill:var(${z<100?"--pend":"--done"})"/>`});
+    h+=`<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" style="stroke:var(--ink-3)" stroke-width="1"/>`}
+  else{const mx=Math.max(...v),y=z=>H-P-z/mx*(H-2*P);
+    if(o.type==="bar")o.values.forEach((z,i)=>{if(z==null)return;h+=`<rect x="${x(i)-bw/2}" y="${y(z)}" width="${bw}" height="${H-P-y(z)}" style="fill:var(${i===n-1?o.color:o.fade})"/>`});
+    else(o.type==="lines"?o.values:[o.values]).forEach((arr,k)=>{const c=o.type==="lines"?o.colors[k]:o.color,pts=arr.map((z,i)=>z==null?null:`${x(i).toFixed(1)},${y(z).toFixed(1)}`).filter(Boolean);
+      h+=`<polyline points="${pts.join(" ")}" fill="none" style="stroke:var(${c})" stroke-width="2" stroke-linejoin="round"/>`})}
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(o.title)}"><title>${esc(o.title)}</title>${h}</svg>`}
+
 /* ---------- findings ---------- */
 function drawFindings(){
   const s=S(),n=D.years.length,L=n-1,first=s.pending.findIndex(v=>v!=null&&v>0);
@@ -445,16 +462,21 @@ function drawFindings(){
   const below=[...Array(5)].map((_,k)=>ratio(s,L-k)).filter(v=>v!=null&&v<100).length;
   const scope=st.scope==="all"?"Pending applications":`Pending ${esc(scopeLabel().replace(/^[A-Z0-9-]+ · /,""))} applications`;
   let sum=p0!=null&&p1!=null?`${scope} went from ${fmtWords(p0)} in ${fy(D.years[first]).replace("FY","FY20")} to <b>${fmtWords(p1)}</b> in June 2026`:"";
-  if(m1!=null)sum+=`. That is about <b>${Math.round(m1)} months of work</b> at the FY2026 pace of decisions${m0!=null?`, compared with ${Math.round(m0)} months in FY20${String(D.years[first]).slice(2)}`:""}. The measure holds that pace fixed and assumes no new applications, so it compares the backlog with current output; it is not how long an applicant waits.`;
-  else if(sum)sum+=".";
+  const rr=ratio(s,L);
+  if(sum)sum+=rr!=null?`. So far in FY2026, USCIS has completed <b>${Math.round(rr)} applications for every 100</b> it received.`:".";
   $("summary").innerHTML=sum;
-  const card=(lab,big,sub,cls="")=>`<div class="card"><span class="lab">${lab}</span><span class="big ${cls}">${big}</span><span class="sub">${sub}</span></div>`;
+  const card=(lab,big,sub,cls="",sp="")=>`<div class="card"><span class="lab">${lab}</span><span class="big ${cls}">${big}</span>${sp}<span class="sub">${sub}</span></div>`;
+  const yrs=D.years,ann=a=>a.map((v,i)=>i===L&&v!=null?v*12/D.meta.latest_fy_months:v);
+  const sp1=spark({type:"bar",values:s.pending,color:"--pend",fade:"--pend-soft",title:"Pending applications, FY2013 to June 2026"});
+  const sp2=spark({type:"line",values:yrs.map((_,i)=>monthsOfWork(s,i)),color:"--pend",title:"Months of work, FY2013 to FY2026"});
+  const sp3=spark({type:"ratio",values:yrs.map((_,i)=>ratio(s,i)),title:"Completed per 100 received, FY2013 to FY2026; bars below the line are years the backlog grew"});
+  const sp4=spark({type:"lines",values:[ann(s.received),ann(s.completed)],colors:["--recv","--done"],title:"Received (grey) and completed (blue) a year, FY2013 to FY2026 at its annual pace"});
   {const g=D.groups.find(z=>z.id===st.scope);$("ctx-hint").hidden=!(st.scope==="cat:Humanitarian"||(g&&g.category==="Humanitarian"))}
   $("cards").innerHTML=
-    card("Pending, June 2026",fmtShort(p1),p0?`${(p1/p0).toFixed(1)}× the FY${D.years[first]} level of ${fmtShort(p0)}`:"","pend")+
-    card("Months of work at current pace",m1!=null?Math.round(m1)+" mo":"–",m0!=null?`${Math.round(m0)} months in FY${D.years[first]}`:"At the FY2026 completion pace","pend")+
-    card("Completed per 100 received",ratio(s,L)!=null?Math.round(ratio(s,L)):"–",`FY2026 to date; below 100 in ${below===5?"each":below} of the last 5 years`)+
-    card("Completions, FY2026 pace",pct(c25>0?c26/c25-1:null),`vs. FY2025 (${(c26/1e6).toFixed(1)}M a year vs. ${(c25/1e6).toFixed(1)}M). Receipts: ${pct(r25>0?r26/r25-1:null)}`);
+    card("Pending, June 2026",fmtShort(p1),p0?`${(p1/p0).toFixed(1)}× the FY${D.years[first]} level of ${fmtShort(p0)}`:"","pend",sp1)+
+    card("Months of work at current pace",m1!=null?Math.round(m1)+" mo":"–",m0!=null?`${Math.round(m0)} months in FY${D.years[first]}`:"At the FY2026 completion pace","pend",sp2)+
+    card("Completed per 100 received",ratio(s,L)!=null?Math.round(ratio(s,L)):"–",`FY2026 to date; below 100 in ${below===5?"each":below} of the last 5 years`,"",sp3)+
+    card("Completions, FY2026 pace",pct(c25>0?c26/c25-1:null),`vs. FY2025 (${fmtShort(c26)} a year vs. ${fmtShort(c25)}). Receipts: ${pct(r25>0?r26/r25-1:null)}`,"",sp4);
 }
 
 /* ---------- caseload and capacity ---------- */
@@ -494,31 +516,33 @@ function presets(s){const L=D.years.length-1,b=baseRates(s,"fy26"),c24=s.complet
   const toLevel=(target,from)=>target>0&&from>0?Math.pow(target/from,1/4)-1:null;
   const gC=toLevel(c24,b.c),gR=toLevel(r25,b.r);
   return[
-    {id:"current",name:"Current pace continues",gr:0,gc:0},
-    {id:"capacity",name:"Capacity returns to FY2024 level",gr:0,gc:gC},
-    {id:"demand",name:"Demand returns to FY2025 level",gr:gR,gc:0},
-    {id:"both",name:"Both return",gr:gR,gc:gC},
-    {id:"cut",name:"Capacity falls 10% a year",gr:0,gc:-.10}]}
+    {id:"current",name:"Current pace continues",short:"Current pace",gr:0,gc:0,desc:"receipts and completions stay at the FY2026 pace"},
+    {id:"capacity",name:"Capacity returns to FY2024 level",short:"Capacity to FY24",gr:0,gc:gC,desc:"completions rise to the FY2024 level by FY2030 while receipts stay at the FY2026 pace"},
+    {id:"demand",name:"Demand returns to FY2025 level",short:"Demand to FY25",gr:gR,gc:0,desc:"receipts return to the FY2025 level by FY2030 while completions stay at the FY2026 pace"},
+    {id:"both",name:"Demand returns to FY2025 and capacity to FY2024 levels",short:"Both return",gr:gR,gc:gC,desc:"receipts return to the FY2025 level and completions to the FY2024 level by FY2030"},
+    {id:"cut",name:"Capacity falls 10% a year",short:"Capacity −10%/yr",gr:0,gc:-.10,desc:"completions fall 10% a year from the FY2026 pace while receipts stay at that pace"}]}
 function drawScenarios(){
   const s=S(),L=D.years.length-1,ps=presets(s),b=baseRates(s,st.base);
   $("o-r").textContent=(st.gr>0?"+":"")+st.gr+"%";$("o-c").textContent=(st.gc>0?"+":"")+st.gc+"%";
   $("base-note").textContent=b.r!=null?`${fmtShort(b.r)} received and ${fmtShort(b.c)} completed a year`:"No data for this selection";
   $("presets").innerHTML=ps.map(p=>`<button type="button" data-preset="${p.id}" aria-pressed="${st.preset===p.id}"${p.gr==null||p.gc==null?" disabled":""}>${esc(p.name)}</button>`).join("");
   const mine=project(s,st.base,st.gr/100,st.gc/100);
-  const runs=ps.filter(p=>p.gr!=null&&p.gc!=null).map(p=>({...p,run:project(s,"fy26",p.gr,p.gc)}));
+  const act=st.preset?ps.find(p=>p.id===st.preset):null;
+  // a chosen preset is drawn once, as the highlighted line, not again in grey
+  const runs=ps.filter(p=>p.gr!=null&&p.gc!=null&&p.id!==st.preset).map(p=>({...p,run:project(s,"fy26",p.gr,p.gc)}));
   const hist=D.years.filter(y=>y>=2016),yrs=[...hist,...PROJ_YEARS.slice(1)];
   const hv=yrs.map(y=>{const i=D.years.indexOf(y);return i>=0?s.pending[i]:null});
   const line=run=>yrs.map(y=>{if(y<2026)return null;if(y===2026)return s.pending[L];const r=run.find(z=>z.y===y);return r?r.p:null});
   const ser=[{type:"bar",values:hv,color:"--pend-soft",tip:(v,i)=>`${yrs[i]===2026?"June 30, 2026":"End of "+fy(yrs[i])}: ${fmtFull(v)} pending`}];
-  runs.forEach(r=>ser.push({values:line(r.run),color:"--ink-3",width:1.5,dots:false,opacity:.9,label:r.name.replace(/ (continues|returns? to .*|falls .*)$/,m=>m.includes("10%")?" −10%/yr":"")}));
-  if(mine)ser.push({values:line(mine),color:"--pend",width:3,label:"Your scenario",labelWeight:750,tip:(v,i)=>`${fy(yrs[i])}: ${fmtFull(v)} pending`});
+  runs.forEach(r=>ser.push({values:line(r.run),color:"--ink-3",width:1.5,dots:false,opacity:.9,label:r.short}));
+  if(mine)ser.push({values:line(mine),color:"--pend",width:3,label:act?act.short:"Your scenario",labelWeight:750,tip:(v,i)=>`${fy(yrs[i])}: ${fmtFull(v)} pending`});
   chart($("c-proj"),{years:yrs,series:ser,right:120,width:620,height:300,xfmt:(y)=>y===2026?"Jun ’26":fy(y)});
   if(!mine){$("sc-sentence").textContent="This selection doesn't have enough data for a projection.";$("sc-table").innerHTML="";return}
   const end=mine[mine.length-1],mEnd=end.c>0?end.p/(end.c/12):null,p0=s.pending[L];
-  $("sc-sentence").innerHTML=`Under your assumptions, pending ${st.scope==="all"?"applications":"cases"} would ${end.p>=p0?"grow":"fall"} from ${fmtWords(p0)} to <b>${fmtWords(end.p)}</b> by the end of FY2030${mEnd!=null?`, about <b>${Math.round(mEnd)} months of work</b> at that year's completion pace`:""}.`;
+  $("sc-sentence").innerHTML=`${act?`<span class="sc-preset">${esc(act.name)}: starting from the FY2026 pace, ${act.desc}.</span> `:""}Under ${act?"this scenario":"your assumptions"}, pending ${st.scope==="all"?"applications":"cases"} would ${end.p>=p0?"grow":"fall"} from ${fmtWords(p0)} to <b>${fmtWords(end.p)}</b> by the end of FY2030${mEnd!=null?`, about <b>${Math.round(mEnd)} months of work</b> at that year's completion pace`:""}.`;
   const row=(name,run,cls="")=>{const e=run[run.length-1],m=e.c>0?e.p/(e.c/12):null;
     return `<tr class="${cls}"><td>${esc(name)}</td><td class="r">${fmtShort(e.r)}</td><td class="r">${fmtShort(e.c)}</td><td class="r">${fmtShort(e.p)}</td><td class="r">${m!=null?Math.round(m):"–"}</td><td class="r">${pct(p0>0?e.p/p0-1:null)}</td></tr>`};
-  $("sc-table").innerHTML=row("Your scenario",mine,"custom")+runs.map(r=>row(r.name,r.run)).join("");
+  $("sc-table").innerHTML=row(act?act.name:"Your scenario",mine,"custom")+runs.map(r=>row(r.name,r.run)).join("");
 }
 
 /* ---------- global context: UN (UNHCR) and World Bank data ---------- */
