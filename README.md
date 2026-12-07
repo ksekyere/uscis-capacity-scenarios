@@ -4,7 +4,7 @@ An interactive dashboard of U.S. Citizenship and Immigration Services (USCIS) ca
 
 **Live dashboard:** https://ksekyere.github.io/uscis-capacity-scenarios/
 
-It is built for researchers who want to see, quickly and transparently, whether USCIS processing keeps pace with the applications it receives, and how the backlog could change under different assumptions about demand and processing capacity.
+It is built first for migrants and immigrants who apply to USCIS, and for the researchers, advocates and policymakers who work on the system: to see, quickly and transparently, whether USCIS processing keeps pace with the applications it receives, and how the backlog could change under different assumptions about demand and processing capacity. It shows the caseload for everyone who applies, not how long any one application will take; the page links to USCIS's own processing times, fee calculator, naturalization eligibility tool and case status tool for that.
 
 ## What the dashboard shows
 
@@ -20,7 +20,7 @@ The page has two views, each with its own link so it can be shared directly:
 | Capacity | Is processing keeping up (completed per 100 received), and how many months of work are in the backlog? Which years show changes in pending that receipts and completions don't explain? |
 | Scenarios | Where could the pending caseload be by FY2030 under different growth rates for receipts and completions? |
 | Asylum demand | What would affirmative asylum filings (I-589) be if they followed global asylum claims, and what would that mean for the asylum backlog? |
-| Citizenship | How are naturalization (N-400) and the forms that lead to it (I-130, I-485, I-751) moving? |
+| Citizenship | How are naturalization (N-400) and the forms that lead to it (I-130, I-485, I-751) moving? N-400 filings are the closest measure of how many people seek citizenship, but they also depend on eligibility, fees and processing. |
 | Global context | How many people are forcibly displaced, which countries host them, how much of that falls on high-income countries, and how are ageing, fertility and migration changing in high-income countries and the US? |
 | Data notes | What the data can and can't show, cleaning steps, sources |
 
@@ -46,14 +46,14 @@ completions (t)         = starting completions × (1 + completion growth)^(t −
 
 Pending is not allowed to fall below zero. Starting rates can be the FY2026 pace (annualized), FY2025, or the FY2023–FY2025 average.
 
-Presets, all starting from the FY2026 pace:
+Presets, all starting from the FY2026 pace and changing at a steady rate each year to reach the named level by FY2030. For all forms, FY2024 had the most completions (13.1 million) and FY2025 the most receipts (13.5 million) of any year since FY2013, so the presets ask what happens if capacity or demand returns to its recent high. Earlier years such as FY2021 (9.1 million received, 7.2 million completed) are close to the FY2026 pace (9.0 million and 7.0 million a year), so a preset based on them would nearly match "Current pace continues". The years are fixed for every selection, so for a single form they mark that form's FY2024 and FY2025 levels, which may not be its highest.
 
 | Preset | Receipts | Completions |
 |---|---|---|
 | Current pace continues | flat | flat |
 | Capacity returns to FY2024 level | flat | grow at the steady rate that reaches FY2024 completions by FY2030 |
 | Demand returns to FY2025 level | grow at the steady rate that reaches FY2025 receipts by FY2030 | flat |
-| Both return | as above | as above |
+| Demand returns to FY2025 and capacity to FY2024 levels | as above | as above |
 | Capacity falls 10% a year | flat | −10% a year |
 
 These are arithmetic projections of stated assumptions, not forecasts. They ignore cases closed without a decision (see below), changes in the mix of forms, and policy changes.
