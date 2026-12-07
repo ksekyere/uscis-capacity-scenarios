@@ -4,7 +4,7 @@ An interactive dashboard of U.S. Citizenship and Immigration Services (USCIS) ca
 
 **Live dashboard:** https://ksekyere.github.io/uscis-capacity-scenarios/
 
-It is built first for migrants and immigrants who apply to USCIS, and for the researchers, advocates and policymakers who work on the system: to see, quickly and transparently, whether USCIS processing keeps pace with the applications it receives, and how the backlog could change under different assumptions about demand and processing capacity. It shows the caseload for everyone who applies, not how long any one application will take; the page links to USCIS's own processing times, fee calculator, naturalization eligibility tool and case status tool for that.
+It is built first for migrants and immigrants who apply to USCIS, and for the researchers, advocates and policymakers who work on the system: to see, quickly and transparently, whether USCIS processing keeps pace with the applications it receives, and how the backlog could change under different assumptions about demand and processing capacity. The project began as a way to understand the stresses on the US immigration system and how many applicants may be in limbo: for many, a USCIS decision is also the gate to public support, since most federal benefits for noncitizens depend on holding a green card or another eligible status, a group the 2025 reconciliation law narrowed further. It shows the caseload for everyone who applies, not how long any one application will take; the page links to USCIS's own processing times, fee calculator, naturalization eligibility tool and case status tool for that.
 
 ## What the dashboard shows
 
