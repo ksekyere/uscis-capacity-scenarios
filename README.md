@@ -229,9 +229,7 @@ uscis-capacity-scenarios/
 
 ## About
 
-Maintained by Kofi Forkuo-Sekyere, Research and Evaluation Associate at the [Acacia Center for Justice](https://acaciajustice.org).
-
-This is independent research. The analysis, interpretations and any errors are the author's own and do not represent the views or positions of the Acacia Center for Justice. The work also reflects the research infrastructure, training and support the Center provides its researchers, without which it would have been much harder to build.
+Maintained by Kofi Forkuo-Sekyere. The analysis, interpretations and any errors are the author's own.
 
 ## Citation
 
