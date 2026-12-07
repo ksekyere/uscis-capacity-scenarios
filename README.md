@@ -85,6 +85,14 @@ The left side is the result; it does not appear on the right. Past US claims ent
 
 Example with the defaults, for FY2030: 2.74 million × 30% = 822,000 projected US claims (no growth, so the bracket equals 1), × 42 ÷ 100 = about 345,000 I-589 forms a year.
 
+Example with growth, for FY2030 (*t − T* = 5), with world claims flat (*g_world* = 0%) and displacement from the main origin countries continuing to grow about 11% a year (*g_origin* = 11%), as in the preset that continues the 2019–2025 trend:
+
+- Bracket: (1 − 0.73) × 1.00⁵ + 0.73 × 1.11⁵ = 0.27 × 1.00 + 0.73 × 1.685 = 0.27 + 1.230 = 1.500
+- Projected US claims: 822,000 × 1.500 = about 1,233,000
+- Modeled I-589s: 1,233,000 × 42 ÷ 100 = about 518,000 a year
+
+If world claims instead grow 5% a year everywhere (*g_world* = *g_origin* = 5%), the bracket is 1.05⁵ = 1.276, giving about 1,049,000 US claims and 441,000 I-589s in FY2030.
+
 - **World new claims:** first-time asylum applications in every country, calendar years, from UNHCR (`app_type = "N"`, so appeals and repeat claims are excluded). UNHCR counts most countries' claims as people. US claims filed with USCIS are reported as cases (one application can cover a family) in 2013–2020 and 2025, and as people in 2021–2024; immigration court claims are counted as people.
 - **US share of world claims:** averaged 10% in 2013–2019 and 30% in 2022–2025.
 - **I-589 forms per 100 US claims:** USCIS fiscal-year I-589 receipts ÷ UNHCR's calendar-year US claims × 100. It combines the share of US claims filed with USCIS rather than in immigration court, whether UNHCR's USCIS figures were cases or people that year (people in 2021–2024, which lowers the ratio), and the three-month offset between fiscal and calendar years. It averaged 55 in FY2013–FY2019 and 42 in FY2022–FY2025; FY2026 filings so far are about 15 per 100 2025 claims.
@@ -163,7 +171,7 @@ Built by `pipeline/build_global.py`, which writes `data/global_context.json` (wh
 | Internally displaced people (conflict) | Internal Displacement Monitoring Centre (IDMC), via the same package | 2000–latest |
 | Deaths in organized violence by country (state-based, non-state, one-sided; best estimates) | Uppsala Conflict Data Program, [Country-Year Dataset on Organized Violence within Country Borders](https://ucdp.uu.se/downloads/) | 1989–latest |
 | Homicides per 100,000, GDP per person, inflation (origin countries) | World Bank World Development Indicators | 2013–latest |
-| Political stability and absence of violence (origin countries) | World Bank Worldwide Governance Indicators | 2013–latest |
+| Political stability and absence of violence (origin countries) | World Bank Worldwide Governance Indicators, 2025 revision (code `GOV_WGI_PV_EST`; the script falls back to the older `PV.EST`) | 2013–latest |
 | Country income groups (high income, low and middle income) | World Bank country classification | current |
 | Old-age dependency ratio, fertility rate, working-age share, with projections to 2050 | World Bank *Population estimates and projections* (based on UN *World Population Prospects*), falling back to World Development Indicators | 2000–2050 |
 | Net migration, international migrant stock (% of population), population | World Bank World Development Indicators (based on UN DESA and UN WPP estimates) | 2000–latest |
@@ -174,6 +182,7 @@ The section is meant to show the data as it falls, including where it complicate
 - **The US refugee and asylum series break before 2013.** UNHCR's US estimates change method around then, so the US chart starts in 2013. UNHCR's US asylum-seeker count is a broader measure than USCIS's pending I-589 caseload (it also covers cases in immigration court).
 - **Hosting is measured where people are, not where they are resettled.** Refugees per 1,000 residents is shown only for countries with at least 1 million residents.
 - **Mid-year releases.** UNHCR's June releases add figures for the first half of the current year. The script detects them from the package version (for example 2026.6.1): stocks are labeled "mid-2026", and January–June flows such as asylum claims are left out of the charts and the model, which use the latest full year. IDMC publishes once a year, so the mid-year internally displaced figure repeats the end-of-year count.
+- **Net migration for recent years is a UN projection.** The World Bank's net migration series comes from the UN *World Population Prospects*, whose figures for the latest years were projected before those years happened. The page notes that the US Census Bureau estimated net international migration fell from about 2.7 million in 2024 to 1.3 million in the year to July 1, 2025, and that Brookings estimates it was negative in calendar 2025.
 - **Projections are UN scenarios.** Values after the latest observed year are UN *World Population Prospects* medium-variant projections and are drawn dashed.
 - **UCDP and World Bank columns need internet access.** UCDP data is downloaded from ucdp.uu.se as a zip file; if it can't be reached, the conflict column shows "–" and a "not loaded" note.
 - **World Bank panels need the World Bank API.** If it can't be reached when the script runs, the JSON records `meta.world_bank.included = false` and the dashboard shows a "not loaded" note in place of those charts instead of guessing. Rerun the script to fill them in.
@@ -183,7 +192,7 @@ The section is meant to show the data as it falls, including where it complicate
 - **Every application counts the same.** A green card renewal (I-90) and an asylum case (I-589) each count as one.
 - **Applications, not people.** One person may file several forms (for example I-485, I-765 and I-131 together).
 - **No causes.** The data shows that receipts and completions changed, not why (policy, staffing, fees, litigation or demand).
-- **Unexplained changes in pending.** In some years pending changes by more than receipts minus completions implies, for example, Temporary Protected Status (I-821) in FY2026, when pending fell by about 580,000 more than completions explain. These usually reflect cases closed without a decision, reclassification or reporting corrections. The dashboard lists them for any selection.
+- **Unexplained changes in pending.** In some years pending changes by more than receipts minus completions implies, for example, Temporary Protected Status (I-821) in FY2026, when pending fell by about 580,000 more than completions explain. These usually reflect cases closed without a decision, reclassification or reporting corrections. USCIS has not said why TPS pending fell; the timing matches the end of Venezuela's two TPS designations, which ended in October and November 2025, after which pending applications under them could no longer be granted. Haiti's designation ended on July 27, 2026, after this data's June 30 cutoff, so it does not explain the FY2026 drop, though it may affect the next quarters. The dashboard lists them for any selection.
 - **Completions changed definition in FY2020.** Through FY2019, completed is approved plus denied. From FY2020, USCIS's reported total completions also include referrals to immigration court and administrative closures for some forms (affirmative asylum, credible and reasonable fear screenings, TPS). Completions per 100 received and months of work for those forms are not fully comparable across FY2020.
 - **USCIS only (for the caseload sections).** The USCIS data does not cover immigration courts (EOIR), visas issued abroad by the State Department, refugee admissions or border encounters. The Global context section adds displacement, demographic and migration data, but it describes conditions, not how many migrants any country needs or can absorb.
 

@@ -288,14 +288,22 @@ ORIGIN_INDICATORS = {   # key: (World Bank code, source id)
     "homicide": ("VC.IHR.PSRC.P5", 2),        # intentional homicides per 100,000 people
     "gdp_pc": ("NY.GDP.PCAP.KD", 2),          # GDP per person, constant 2015 US$
     "inflation": ("FP.CPI.TOTL.ZG", 2),       # consumer price inflation, % a year
-    "stability": ("PV.EST", 3),               # political stability and absence of violence, -2.5 to 2.5
+    # political stability and absence of violence, about -2.5 to 2.5. The World Bank moved the
+    # Worldwide Governance Indicators to new codes with their 2025 revision (GOV_WGI_PV_EST, in
+    # World Development Indicators); the old PV.EST code is tried if the new one returns nothing.
+    "stability": [("GOV_WGI_PV_EST", 2), ("PV.EST", 3)],
 }
 
 
 def build_origin_conditions(isos: list[str], years: list[int]) -> dict:
     out: dict = {iso: {} for iso in isos}
-    for key, (code, source) in ORIGIN_INDICATORS.items():
-        df = wb_series(code, isos, source, datetime.now().year)
+    for key, spec in ORIGIN_INDICATORS.items():
+        for code, source in (spec if isinstance(spec, list) else [spec]):
+            df = wb_series(code, isos, source, datetime.now().year)
+            if not df.empty:
+                break
+        else:
+            print(f"  ! World Bank {key}: no data under any of its codes", file=sys.stderr)
         for iso in isos:
             s = df[df["iso"] == iso].set_index("year")["value"]
             out[iso][key] = [None if y not in s.index or pd.isna(s[y]) else round(float(s[y]), 2) for y in years]
