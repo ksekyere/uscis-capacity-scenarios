@@ -204,6 +204,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 32px;font-size:13px;c
     <h1 id="h-find">Waiting on USCIS: is processing keeping pace with the people who apply?</h1>
     <p class="lede">Applications received, completed and still pending at USCIS each fiscal year since 2013, with scenarios for the caseload through FY2030. Choose all forms, a category or a single form above; every chart and scenario follows your choice.</p>
     <p class="lede-2">Waiting on an application can also mean waiting on help. Many federal programs, including <a href="https://aspe.hhs.gov/reports/summary-immigrant-eligibility-restrictions-under-current-law" target="_blank" rel="noopener">SNAP, Medicaid and cash assistance</a>, are open only to certain immigration statuses, and the most lasting of them, permanent residence (a green card) and citizenship, come through a USCIS decision. Applying is not enough: <a href="https://studentaid.gov/understand-aid/eligibility/requirements/non-us-citizens" target="_blank" rel="noopener">federal student aid</a>, for example, requires a green card or another eligible status already granted, and DACA recipients and people with Temporary Protected Status are not eligible, though some states offer their own aid. A green card does not always open every door at once: most new permanent residents wait five years for programs such as SNAP and Medicaid, and a <a href="https://www.kff.org/immigrant-health/1-4-million-lawfully-present-immigrants-are-expected-to-lose-health-coverage-due-to-the-2025-tax-and-budget-law/" target="_blank" rel="noopener">2025 law</a> narrowed which other statuses qualify, leaving out refugees, asylees and people with Temporary Protected Status who do not have a green card (<a href="https://www.cbpp.org/blog/last-years-reconciliation-law-is-even-more-extreme-than-the-1996-law-that-took-away-benefits" target="_blank" rel="noopener">CBPP</a>). So a green card application (I-485) waiting at USCIS can also be a wait for food aid and health coverage, and a work permit application (I-765) a wait to work legally. Citizenship removes these limits. Rules differ by program and state and change often.</p>
+    <p class="lede-2" id="limbo"></p>
     <p class="help">This page shows the caseload for everyone who applies, not how long your own application will take. If you are deciding when to apply, USCIS publishes <a href="https://www.uscis.gov/processingtimes" target="_blank" rel="noopener">processing times</a> by form and office, a <a href="https://www.uscis.gov/feecalculator" target="_blank" rel="noopener">fee calculator</a> and, for citizenship, a <a href="https://www.uscis.gov/naturalization-eligibility" target="_blank" rel="noopener">naturalization eligibility tool</a>. Once you have filed, you can follow your case with your receipt number in <a href="https://www.uscis.gov/casestatus" target="_blank" rel="noopener">Case Status Online</a>. For advice about your own case, talk to an immigration attorney or a Department of Justice accredited representative.</p>
     <p class="summary" id="summary" aria-live="polite"></p>
     <div class="cards" id="cards"></div>
@@ -215,7 +216,8 @@ footer{border-top:1px solid var(--rule);padding-block:18px 32px;font-size:13px;c
       <p>What arrives each year, what gets finished, and what is left waiting. FY2026 covers October 2025 through June 2026; its received and completed counts are shown at their annual pace (dashed), and its pending count is a June snapshot.</p></div>
     <div class="grid2">
       <div class="panel"><h3 id="t-flow">Received and completed each year</h3><svg class="chart" id="c-flow" role="img" aria-labelledby="t-flow"></svg>
-        <div class="legend"><span><i style="border-color:var(--recv)"></i>Received</span><span><i style="border-color:var(--done)"></i>Completed</span><span><i class="dash" style="border-color:var(--ink-3)"></i>FY2026 annual pace</span></div></div>
+        <div class="legend"><span><i style="border-color:var(--recv)"></i>Received</span><span><i style="border-color:var(--done)"></i>Completed</span><span><i class="dash" style="border-color:var(--ink-3)"></i>FY2026 annual pace</span></div>
+          <p class="note" id="a-n-dem"></p></div>
       <div class="panel"><h3 id="t-pend">Pending at the end of each year</h3><svg class="chart" id="c-pend" role="img" aria-labelledby="t-pend"></svg>
         <p class="note">Each bar is the number of applications waiting for a decision at the end of September; FY2026 shows June 30.</p></div>
     </div>
@@ -273,7 +275,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 32px;font-size:13px;c
   <section id="context" aria-labelledby="h-ctx">
     <span class="kicker">Asylum and global context</span>
     <h1 id="h-ctx">Who is seeking protection, and where?</h1>
-    <p class="lede">The USCIS caseload is one part of a wider picture. This view sets affirmative asylum against new asylum claims worldwide, the countries people are leaving, how many people are displaced and where they are hosted, and how populations in high-income countries are changing. It uses UN, World Bank and conflict data and does not change with the form selector.</p>
+    <p class="lede">The USCIS caseload is one part of a wider picture. This view sets affirmative asylum against new asylum claims worldwide, the countries people are leaving, how many people are displaced and where they are hosted, and how populations in high-income countries are changing. It uses UN, World Bank and conflict data.</p>
     <p class="ctx-links"><a href="#caseload" data-scope="form:I-589">Affirmative asylum (I-589) in the USCIS caseload view</a><a href="#caseload" data-scope="cat:Humanitarian">All humanitarian forms</a></p>
   </section>
 
@@ -467,6 +469,8 @@ function drawFindings(){
   const rr=ratio(s,L);
   if(sum)sum+=rr!=null?`. So far in FY2026, USCIS has completed <b>${Math.round(rr)} applications for every 100</b> it received.`:".";
   $("summary").innerHTML=sum;
+  {const pend=f=>{const x=D.series["form:"+f];return x?x.pending[L]:null},p485=pend("I-485"),p765=pend("I-765");
+    $("limbo").innerHTML=p485!=null&&p765!=null?`On June 30, 2026, <a href="#findings" data-scope="form:I-485">${fmtWords(p485)} green card applications (I-485)</a> and <a href="#findings" data-scope="form:I-765">${fmtWords(p765)} work permit applications (I-765)</a> were waiting for a decision. Select either one to see how its caseload has changed. Applications are not people: one person often files both.`:""}
   const card=(lab,big,sub,cls="",sp="")=>`<div class="card"><span class="lab">${lab}</span><span class="big ${cls}">${big}</span>${sp}<span class="sub">${sub}</span></div>`;
   const yrs=D.years,ann=a=>a.map((v,i)=>i===L&&v!=null?v*12/D.meta.latest_fy_months:v);
   const sp1=spark({type:"bar",values:s.pending,color:"--pend",fade:"--pend-soft",title:"Pending applications, FY2013 to June 2026"});
@@ -570,10 +574,10 @@ function drawGlobal(){
   const d=G.displacement,ys=d.years,L=ys.length-1;
   const crossed=ys.map((_,i)=>d.refugees[i]+d.unrwa[i]+d.oip[i]+d.asylum_seekers[i]);
   $("g-t-disp").textContent=`Forcibly displaced people worldwide rose from ${fmtWords(d.total[0])} in ${ys[0]} to ${fmtWords(d.total[L])} ${PU()&&ys[L]===PU().year?"by":"in"} ${ylab(ys[L])}`;
-  chart($("g-disp"),{years:ys,width:760,height:270,right:30,xfmt:xlab,series:[
-    {values:d.total,color:"--ink",dots:false,tip:(v,i)=>`${ys[i]}: ${fmtFull(v)} forcibly displaced`},
-    {values:d.idps,color:"--recv",dots:false,tip:(v,i)=>`${ys[i]}: ${fmtFull(v)} internally displaced`},
-    {values:crossed,color:"--done",dots:false,tip:(v,i)=>`${ys[i]}: ${fmtFull(v)} displaced across a border`}]});
+  chart($("g-disp"),{years:ys,width:760,height:270,right:70,xfmt:xlab,series:[
+    {values:d.total,color:"--ink",dots:false,label:fmtShort(d.total[L]),tip:(v,i)=>`${ys[i]}: ${fmtFull(v)} forcibly displaced`},
+    {values:d.idps,color:"--recv",dots:false,label:fmtShort(d.idps[L]),tip:(v,i)=>`${ys[i]}: ${fmtFull(v)} internally displaced`},
+    {values:crossed,color:"--done",dots:false,label:fmtShort(crossed[L]),tip:(v,i)=>`${ys[i]}: ${fmtFull(v)} displaced across a border`}]});
   const sharedIn=d.idps[L]/d.total[L];
   $("g-n-disp").textContent=`${PU()&&ys[L]===PU().year?"By "+ylab(ys[L]):"In "+ys[L]}: ${fmtWords(d.idps[L])} internally displaced (${Math.round(sharedIn*100)}% of the total), ${fmtWords(d.refugees[L])} refugees under UNHCR's mandate, ${fmtWords(d.unrwa[L])} Palestine refugees under UNRWA, ${fmtWords(d.asylum_seekers[L])} asylum seekers and ${fmtWords(d.oip[L])} others in need of international protection. These components add up to the line shown; UNHCR's own headline total is slightly lower (117.8 million at the end of 2025). Internally displaced figures come from the Internal Displacement Monitoring Centre${PU()?`, which publishes once a year, so the ${PU().label} figure repeats the end-of-year count`:""}.`;
   drawHosts();
@@ -599,7 +603,7 @@ function drawWB(){
     const lr=lastOf(ys,r),la=lastOf(ys,a);
     $("g-share-t").textContent=`High-income countries hosted ${pctf(lr.v)} of refugees and ${pctf(la.v)} of asylum seekers in ${ylab(lr.y)}`;
     chart($("g-share"),{years:ys,xfmt:yr,ymax:100,yfmt:pctf,right:96,series:[{values:a,color:"--ink-3",label:"Asylum seekers",dots:false},{values:r,color:"--done",label:"Refugees",dots:false}]});
-    $("g-share-n").textContent="Share of each group living in countries the World Bank classifies as high income. The current classification is applied to every year, so changes reflect movements of people, not reclassification."}
+    $("g-share-n").textContent="Share of each group living in high-income countries. Each country keeps the income group the World Bank gives it today in every year shown, so a change in the share comes from people moving or being counted in different countries, not from a country moving into or out of the high-income group."}
   // per capita
   const pc=G.per_capita;if(pc){const rows=pc.rows.map(r=>({...r,val:r.per1000})),us=rows.find(r=>r.iso==="USA"),top=rows[0];
     $("g-pc-t").textContent=`Refugees per 1,000 residents, ${ylab(pc.year)}`;
@@ -630,7 +634,7 @@ function drawWB(){
     const us=sl(x.USA||[]),pk=us.reduce((b,v,i)=>v!=null&&(b<0||v>us[b])?i:b,-1),lo=us.reduce((b,v,i)=>v!=null&&(b<0||v<us[b])?i:b,-1),sw=v=>`${v<0?"−":""}${fmtWords(Math.abs(v))}`;
     $("g-net-t").textContent=lh?`Net migration ${lh.v>=0?"added":"removed"} ${fmtWords(Math.abs(lh.v))} people to high-income countries in ${lh.y}`
       :lu?`Net migration added ${sw(lu.v)} people to the United States in ${lu.y}, after a peak of ${sw(us[pk])} in ${ys[pk]} and a low of ${sw(us[lo])} in ${ys[lo]}`:"Net migration";
-    $("g-net-n").textContent=`${lu&&lh?`United States: ${lu.v>=0?"+":"−"}${fmtWords(Math.abs(lu.v))} in ${lu.y}. `:""}Immigrants minus emigrants, from the UN World Population Prospects as published by the World Bank. Recent years are estimates.`}
+    $("g-net-n").innerHTML=`${lu&&lh?`United States: ${lu.v>=0?"+":"−"}${fmtWords(Math.abs(lu.v))} in ${lu.y}. `:""}Immigrants minus emigrants, from the UN World Population Prospects as published by the World Bank. The UN figures for recent years were projected before those years happened and do not reflect 2025: the US Census Bureau estimated net international migration fell from about 2.7 million in 2024 to 1.3 million in the year to July 1, 2025, and <a href="https://www.brookings.edu/articles/macroeconomic-implications-of-immigration-flows-in-2025-and-2026-january-2026-update/" target="_blank" rel="noopener">Brookings</a> estimates it was between −10,000 and −295,000 in calendar 2025, the first negative year in at least half a century.`}
   if(mg.migrant_stock_pct){const x=mg.migrant_stock_pct,ys=x.years;
     chart($("g-stock"),{years:ys,xfmt:yr,every:1,right:110,yfmt:v=>Math.round(v)+"%",series:["WLD","HIC","USA"].filter(k=>x[k]&&x[k].some(v=>v!=null)).map(k=>({values:x[k],color:COL[k],label:NAMES[k],tip:(v,i)=>`${NAMES[k]}, ${ys[i]}: ${v.toFixed(1)}%`}))});
     const lu=lastOf(ys,x.USA||[]),lh=lastOf(ys,x.HIC||[]);
@@ -756,6 +760,8 @@ function drawAsylum(){
     {values:recvLine,color:"--recv",dashFrom:d26,label:"Filed",tip:(v,i)=>`${fy(Y[i])}: ${fmtFull(v)} filed${Y[i]>2026?" (FY2026 pace held)":Y[i]===2026?" (annualized)":""}`},
     {values:compLine,color:"--done",dashFrom:d26,label:"Completed",tip:(v,i)=>`${fy(Y[i])}: ${fmtFull(v)} completed${Y[i]>=2026?" (annualized or projected)":""}`},
     {values:demLine,color:"--pend",width:3,label:"Modeled",labelWeight:750,tip:(v,i)=>Y[i]===2026?`FY2026: filings at the current pace (${fmtFull(v)} a year)`:`${fy(Y[i])}: ${fmtFull(v)} modeled demand`}]});
+  {const r25=s.received[L-1],r26=annual(s.received,L);
+    $("a-n-dem").textContent=r25>0&&r26!=null?`The drop after FY2025 is in the data, not the projection: filings from October 2025 to June 2026 are on pace for about ${fmtWords(r26)} a year, down from ${fmtWords(r25)} in FY2025. The filed line then holds that pace flat through FY2030; it does not project a further fall.`:""}
   // pending chart
   const PY=[...D.years.filter(y=>y>=2016),2027,2028,2029,2030],pv=PY.map(y=>{const i=hi(y);return i>=0?s.pending[i]:null});
   const pl=(run,key)=>PY.map(y=>y<2026?null:y===2026?s.pending[L]:run.find(z=>z.y===y)[key]);
