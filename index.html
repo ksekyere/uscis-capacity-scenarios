@@ -228,7 +228,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 32px;font-size:13px;c
       <p>Two measures of whether processing keeps up. Months of work is how long it would take to finish everything pending at that year's completion pace, if no new applications arrived. It holds that pace fixed, so it cannot show whether staffing, technology or policy will speed decisions up or slow them down: it measures the backlog against current output, not how long an applicant waits. USCIS publishes measured processing times separately.</p></div>
     <div class="grid2">
       <div class="panel"><h3 id="t-ratio">Completed for every 100 received</h3><svg class="chart" id="c-ratio" role="img" aria-labelledby="t-ratio"></svg>
-        <p class="note">Bars below the 100 line are years when the backlog grew.</p></div>
+        <p class="note" id="n-ratio">Bars below the 100 line are years when the backlog grew.</p></div>
       <div class="panel"><h3 id="t-months">Backlog in months of work at each year's pace</h3><svg class="chart" id="c-months" role="img" aria-labelledby="t-months"></svg>
         <p class="note">Pending applications divided by that year's monthly completions. Changes in capacity show up only after they change completions.</p></div>
     </div>
@@ -403,6 +403,10 @@ function S(){return D.series[st.scope]}
 function annual(arr,i){const v=arr[i];if(v==null)return null;return i===D.years.length-1?v*12/D.meta.latest_fy_months:v}
 function monthsOfWork(s,i){const c=annual(s.completed,i),p=s.pending[i];return c>0&&p!=null?p/(c/12):null}
 function ratio(s,i){const r=s.received[i],c=s.completed[i];return r>0&&c!=null?c/r*100:null}
+// Above this, completions are more than double receipts: new filings have nearly stopped (as for
+// TPS in FY2026, after designations ended), so the ratio is shown as "over 200" and charts are
+// cut off there rather than letting one year flatten the rest.
+const RATIO_CAP=200;
 function gaps(s){const out=[];for(let i=1;i<D.years.length;i++){const p0=s.pending[i-1],p=s.pending[i],r=s.received[i],c=s.completed[i];
     if([p0,p,r,c].some(v=>v==null))continue;const exp=p0+r-c,g=p-exp;if(Math.abs(g)>=Math.max(1000,.05*Math.max(p,1)))out.push({y:D.years[i],exp,p,g})}
   return out.sort((a,b)=>Math.abs(b.g)-Math.abs(a.g)).slice(0,6).sort((a,b)=>a.y-b.y)}
@@ -467,7 +471,8 @@ function drawFindings(){
   const scope=st.scope==="all"?"Pending applications":`Pending ${esc(scopeLabel().replace(/^[A-Z0-9-]+ · /,""))} applications`;
   let sum=p0!=null&&p1!=null?`${scope} went from ${fmtWords(p0)} in ${fy(D.years[first]).replace("FY","FY20")} to <b>${fmtWords(p1)}</b> in June 2026`:"";
   const rr=ratio(s,L);
-  if(sum)sum+=rr!=null?`. So far in FY2026, USCIS has completed <b>${Math.round(rr)} applications for every 100</b> it received.`:".";
+  if(sum)sum+=rr==null?".":rr>RATIO_CAP?`. So far in FY2026, USCIS has completed <b>${fmtWords(s.completed[L])}</b> applications while receiving only ${fmtWords(s.received[L])} new ones.`
+    :`. So far in FY2026, USCIS has completed <b>${Math.round(rr)} applications for every 100</b> it received.`;
   $("summary").innerHTML=sum;
   {const pend=f=>{const x=D.series["form:"+f];return x?x.pending[L]:null},p485=pend("I-485"),p765=pend("I-765");
     $("limbo").innerHTML=p485!=null&&p765!=null?`On June 30, 2026, <a href="#findings" data-scope="form:I-485">${fmtWords(p485)} green card applications (I-485)</a> and <a href="#findings" data-scope="form:I-765">${fmtWords(p765)} work permit applications (I-765)</a> were waiting for a decision. Select either one to see how its caseload has changed. Applications are not people: one person often files both.`:""}
@@ -475,13 +480,15 @@ function drawFindings(){
   const yrs=D.years,ann=a=>a.map((v,i)=>i===L&&v!=null?v*12/D.meta.latest_fy_months:v);
   const sp1=spark({type:"bar",values:s.pending,color:"--pend",fade:"--pend-soft",title:"Pending applications, FY2013 to June 2026"});
   const sp2=spark({type:"line",values:yrs.map((_,i)=>monthsOfWork(s,i)),color:"--pend",title:"Months of work, FY2013 to FY2026"});
-  const sp3=spark({type:"ratio",values:yrs.map((_,i)=>ratio(s,i)),title:"Completed per 100 received, FY2013 to FY2026; bars below the line are years the backlog grew"});
+  const sp3=spark({type:"ratio",values:yrs.map((_,i)=>{const v=ratio(s,i);return v==null?null:Math.min(v,RATIO_CAP)}),title:"Completed per 100 received, FY2013 to FY2026; bars below the line are years the backlog grew"});
   const sp4=spark({type:"lines",values:[ann(s.received),ann(s.completed)],colors:["--recv","--done"],title:"Received (grey) and completed (blue) a year, FY2013 to FY2026 at its annual pace"});
   {const g=D.groups.find(z=>z.id===st.scope);$("ctx-hint").hidden=!(st.scope==="cat:Humanitarian"||(g&&g.category==="Humanitarian"))}
   $("cards").innerHTML=
     card("Pending, June 2026",fmtShort(p1),p0?`${(p1/p0).toFixed(1)}× the FY${D.years[first]} level of ${fmtShort(p0)}`:"","pend",sp1)+
     card("Months of work at current pace",m1!=null?Math.round(m1)+" mo":"–",m0!=null?`${Math.round(m0)} months in FY${D.years[first]}`:"At the FY2026 completion pace","pend",sp2)+
-    card("Completed per 100 received",ratio(s,L)!=null?Math.round(ratio(s,L)):"–",`FY2026 to date; below 100 in ${below===5?"each":below} of the last 5 years`,"",sp3)+
+    card("Completed per 100 received",rr==null?"–":rr>RATIO_CAP?"Over 200":Math.round(rr),
+      rr>RATIO_CAP?`FY2026 to date: ${fmtShort(s.completed[L])} completed, ${fmtShort(s.received[L])} received. With so few new applications this ratio says little; pending is the better guide.`
+        :`FY2026 to date; below 100 in ${below===5?"each":below} of the last 5 years`,"",sp3)+
     card("Completions, FY2026 pace",pct(c25>0?c26/c25-1:null),`vs. FY2025 (${fmtShort(c26)} a year vs. ${fmtShort(c25)}). Receipts: ${pct(r25>0?r26/r25-1:null)}`,"",sp4);
 }
 
@@ -495,10 +502,11 @@ function drawEvidence(){
     {values:ann(s.completed),color:"--done",dashFrom:L,label:"Completed",tip:tipA("completed",s.completed)}]});
   chart($("c-pend"),{years:yrs,right:20,xfmt:(y,i)=>i===L?"Jun ’26":fy(y),series:[{type:"bar",values:s.pending,color:"--pend",
     tip:(v,i)=>`${i===L?"June 30, 2026":"End of "+fy(yrs[i])}: ${fmtFull(v)} pending`}]});
-  const r=yrs.map((_,i)=>ratio(s,i));
-  const rv=r.filter(v=>v!=null),dev=Math.max(20,Math.ceil(Math.max(...rv.map(v=>Math.abs(v-100)))/10)*10+10);
+  const r=yrs.map((_,i)=>ratio(s,i)),rc=r.map(v=>v==null?null:Math.min(v,RATIO_CAP)),cut=r.map((v,i)=>v!=null&&v>RATIO_CAP?i:-1).filter(i=>i>=0);
+  const rv=rc.filter(v=>v!=null),dev=Math.min(RATIO_CAP-100,Math.max(20,Math.ceil(Math.max(...rv.map(v=>Math.abs(v-100)))/10)*10+10));
   chart($("c-ratio"),{years:yrs,ref:100,barBase:100,ymin:100-dev,ymax:100+dev,yfmt:v=>Math.round(v),right:36,
-    series:[{type:"bar",values:r,color:v=>v<100?"--pend":"--done",tip:(v,i)=>`${fy(yrs[i])}: ${Math.round(v)} completed per 100 received`}]});
+    series:[{type:"bar",values:rc,color:v=>v<100?"--pend":"--done",tip:(v,i)=>`${fy(yrs[i])}: ${Math.round(r[i])} completed per 100 received${r[i]>RATIO_CAP?` (${fmtFull(s.completed[i])} completed, ${fmtFull(s.received[i])} received; bar cut off at ${RATIO_CAP})`:""}`}]});
+  $("n-ratio").textContent="Bars below the 100 line are years when the backlog grew."+(cut.length?` Bars above ${RATIO_CAP} are cut off: in ${cut.map(i=>fy(yrs[i])).join(" and ")} completions were more than double the few new applications received, so the ratio says little about capacity.`:"");
   const m=yrs.map((_,i)=>monthsOfWork(s,i));
   chart($("c-months"),{years:yrs,yfmt:v=>Math.round(v)+" mo",right:30,series:[{values:m,color:"--pend",tip:(v,i)=>`${fy(yrs[i])}: ${v.toFixed(1)} months of work`}]});
   const g=gaps(s);
